@@ -74,6 +74,10 @@
 5. 等几分钟后再刷新；仍不变，可用 Ctrl+F5，或换无痕窗口打开。
 6. 如果仍有问题，把页面名称、保存时间、分支和截图发给管理员，由管理员检查 [GitHub Actions](https://github.com/Nameme2004/lab-website-template/actions)。不必自行处理构建错误。
 
+### 配置显示无效
+
+确认问题出现在哪个分支，再在独立修复分支检查 `.pages.yml`。新版 News 列表用 `view.sort: [date]` 指定可排序字段，并用 `view.default.sort: date` 和 `view.default.order: desc` 保持按日期从新到旧。查看配置编辑器的具体校验信息，同一处错误可能让整个 News 配置块被标红。配置有效后，逐个打开各内容模块和媒体库，再发布修复。[Pages CMS 列表配置规范](https://pagescms.org/docs/configuration/content/view/)
+
 ## 9. 避免数据丢失和隐私误公开
 
 - 一次只改必要字段，不清空无关英文、中文、链接和列表。

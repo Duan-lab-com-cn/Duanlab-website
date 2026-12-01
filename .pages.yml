@@ -23,8 +23,10 @@ content:
       delete: false
     view:
       primary: title
-      sort: date
-      order: desc
+      sort: [date]
+      default:
+        sort: date
+        order: desc
     fields:
       - name: published
         label: 显示在网站（示例新闻保持关闭）
