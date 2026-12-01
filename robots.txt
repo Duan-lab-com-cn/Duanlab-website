@@ -1,1 +1,1 @@
-Sitemap: https://nameme2004.github.io/lab-website-template/sitemap.xml
+Sitemap: https://duan-lab-com-cn.github.io/Duanlab-website/sitemap.xml
