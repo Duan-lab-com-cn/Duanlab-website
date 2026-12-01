@@ -4,13 +4,13 @@
 
 ## 1. 登录与选择网站
 
-打开 https://app.pagescms.org/ ，点击 **Sign in with GitHub**，使用管理员已授权的 GitHub 账号登录。选择 **Nameme2004 / lab-website-template**。若看不到仓库或提示需要额外权限，请联系管理员，不要自行扩大权限。
+打开 [Pages CMS 的 News 集合](https://app.pagescms.org/github/Nameme2004/lab-website-template/main/collection/news)，使用已获授权的 GitHub 账号登录。也可从 [Pages CMS 首页](https://app.pagescms.org/) 进入，选择 **Nameme2004 / lab-website-template**。若看不到仓库或分支，请联系仓库管理员核对 Pages CMS GitHub App 的访问权限。
 
 ## 2. 确认正式分支
 
 在仓库的分支选择器中确认显示 **main**，再开始正式编辑。main 是正式站内容；其他分支通常是审核或预览版本。管理员应在上线时替负责人检查一次分支和编辑权限。
 
-**当前演示期间**：PR #13 尚未合并，完整演示内容在 **codex/group-meeting-demo**。选这个分支时，Save 更新的是 [PR 预览](https://nameme2004.github.io/lab-website-template/preview/pr-13/)，不会更新正式站。管理员批准上线后，日常编辑切回 main。
+测试时在分支选择器中切换到专用测试分支。测试新闻保持关闭，测试封面上传到媒体库的 test/drafts 子目录。日常正式编辑时切回 main，正式新闻封面上传到常规媒体目录。
 
 ## 3. 编辑英文与中文
 
@@ -61,7 +61,7 @@
 2. 点击 **Save**，等界面完成保存，不要立刻关闭页面。
 3. 重新打开同一条记录，确认中英文、列表、链接、确认状态和已有内容都还在。
 4. 等待网站自动构建并部署，通常需要几分钟。Save 成功不代表网站已经发布完成。
-5. 正式 main 的内容检查 [正式网站](https://nameme2004.github.io/lab-website-template/)；演示分支检查 [PR #13 预览](https://nameme2004.github.io/lab-website-template/preview/pr-13/)。选择相应语言，再刷新确认。
+5. main 发布完成后，打开 [正式网站](https://nameme2004.github.io/lab-website-template/)，选择相应语言，检查页面文字和图片。
 
 ## 8. 保存后没有变化
 
