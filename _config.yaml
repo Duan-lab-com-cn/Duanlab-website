@@ -72,6 +72,7 @@ exclude:
   - README.md
   - LICENSE.md
   - CITATION.cff
+  - images/uploads/test/drafts
 
 # configure jekyll spaceship
 jekyll-spaceship:

@@ -15,7 +15,8 @@ permissions:
   contents: read
 jobs:
   regression:
-    runs-on: ubuntu-latest
+    # Ruby 3.1 has a prebuilt release for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
@@ -31,6 +32,24 @@ jobs:
           bundle exec jekyll build --baseurl /lab-website-template --destination "$RUNNER_TEMP/duan-production"
           bundle exec jekyll build --baseurl /lab-website-template/preview/pr-check --destination "$RUNNER_TEMP/duan-preview"
           bundle exec ruby _tests/build_home_fixtures.rb "$RUNNER_TEMP/duan-fixtures"
+      - name: Check draft exclusion and custom domain URLs
+        env:
+          JEKYLL_ENV: production
+        run: |
+          printf 'url: https://duan.example.invalid\n' > "$RUNNER_TEMP/custom-domain.yml"
+          bundle exec jekyll build --config "_config.yaml,$RUNNER_TEMP/custom-domain.yml" \
+            --baseurl "" --destination "$RUNNER_TEMP/duan-domain"
+          for site in "$RUNNER_TEMP"/duan-{production,preview,domain}; do
+            test ! -e "$site/event/2026/10/18/test.html"
+            test ! -e "$site/images/uploads/test/drafts"
+            test -f "$site/images/uploads/test/file.jpg"
+          done
+          grep -q 'href="/research/"' "$RUNNER_TEMP/duan-domain/index.html"
+          grep -q 'href="/_styles/' "$RUNNER_TEMP/duan-domain/index.html"
+          grep -q 'https://duan.example.invalid/' "$RUNNER_TEMP/duan-domain/sitemap.xml"
+          if grep -q '/lab-website-template/_styles/' "$RUNNER_TEMP/duan-domain/index.html"; then
+            exit 1
+          fi
       - name: Install isolated browser test tools
         run: |
           npm install --prefix "$RUNNER_TEMP/duan-browser-deps" --no-save --ignore-scripts playwright@1.62.1

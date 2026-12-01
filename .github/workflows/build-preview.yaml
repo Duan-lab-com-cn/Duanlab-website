@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   build-preview:
-    runs-on: ubuntu-latest
+    # Ruby 3.1 has a prebuilt release for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout PR branch contents
@@ -37,8 +38,14 @@ jobs:
       - name: Build preview version of site
         if: github.event.action != 'closed'
         # runs potentially untrusted code
+        env:
+          JEKYLL_ENV: production
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          PR_NUMBER: ${{ github.event.number }}
         run: |
-          JEKYLL_ENV=production bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path || '' }}/preview/pr-${{ github.event.number }}"
+          printf '\nurl: %s\n' "$PAGES_ORIGIN" >> _config.yaml
+          bundle exec jekyll build --baseurl "$PAGES_BASE_PATH/preview/pr-$PR_NUMBER"
 
       - name: Save preview artifact
         run: |

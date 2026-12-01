@@ -23,5 +23,7 @@ jobs:
     secrets: inherit
 
   build-site:
+    # Publish committed content even when external citation sources fail.
+    if: ${{ !cancelled() }}
     needs: update-citations
     uses: ./.github/workflows/build-site.yaml
