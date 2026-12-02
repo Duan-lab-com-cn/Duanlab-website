@@ -186,9 +186,6 @@ join_us:
   apply:
     en: How to Apply
     zh: 如何申请
-  ai_title:
-    en: AI Application Self-Assessment — Coming Soon
-    zh: AI 申请自评——尚未开放
   contact:
     en: Contact
     zh: 联系方式
@@ -201,18 +198,9 @@ join_us:
   closed:
     en: Closed — applications are not currently open.
     zh: 已关闭——目前不接受申请。
-  unconfirmed:
-    en: Unconfirmed placeholder — this entry does not announce an open position.
-    zh: 未确认的占位内容——此条目不代表正式开放的招聘岗位。
   deadline:
     en: "Application deadline:"
     zh: "申请截止日期："
-  ai_notice:
-    en: This system is not yet available. AI assessments will not constitute an admission promise or an automatic rejection. Final decisions will be made by people.
-    zh: 系统尚未开放。AI 评估不代表录取承诺或自动拒绝，最终决定由人工负责。
-  privacy:
-    en: There is currently no application form or resume upload facility on this page, and no personal information is collected here.
-    zh: 本页面目前没有申请表或简历上传功能，也不收集个人信息。
 contact:
   title:
     en: Contact
@@ -220,12 +208,6 @@ contact:
   join_button:
     en: Join Us — application and contact information
     zh: 加入我们——申请与联系信息
-  unconfirmed:
-    en: Unconfirmed contact information — do not use template examples as lab contact details.
-    zh: 联系方式尚未确认——请勿将模板示例当作实验室真实联系方式。
-  pending:
-    en: Confirmed contact information will be added here when available.
-    zh: 确认后的联系方式将在此发布。
 publications_search:
   placeholder:
     en: Search authors, titles, keywords, year, journal or DOI
