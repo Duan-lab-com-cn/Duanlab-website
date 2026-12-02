@@ -3,10 +3,11 @@
 The test-only workflow does not deploy anything or alter CMS content.
 
 ```sh
-bundle exec jekyll build --baseurl /lab-website-template --destination /tmp/duan-production
-bundle exec jekyll build --baseurl /lab-website-template/preview/pr-check --destination /tmp/duan-preview
+bundle exec jekyll build --baseurl /Duanlab-website --destination /tmp/duan-production
+bundle exec jekyll build --baseurl /Duanlab-website/preview/pr-check --destination /tmp/duan-preview
+bundle exec jekyll build --baseurl "" --destination /tmp/duan-domain
 bundle exec ruby _tests/build_home_fixtures.rb /tmp/duan-fixtures
-node _tests/home_interactions.cjs /tmp/duan-fixtures /tmp/duan-production /tmp/duan-preview
+node _tests/home_interactions.cjs /tmp/duan-fixtures /tmp/duan-production /tmp/duan-preview /tmp/duan-domain
 ```
 
 The Node command needs Playwright 1.62.1 with Chromium; install it outside the

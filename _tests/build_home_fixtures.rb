@@ -18,6 +18,12 @@ members_data = Dir.glob(File.join(root, "_members", "*.md")).map do |path|
   frontmatter = raw.match(/\A---\s*\n(.*?)\n---\s*\n/m).captures.first
   data = YAML.safe_load(frontmatter)
   raise "Member YAML round-trip loses data" unless YAML.safe_load(data.to_yaml) == data
+  image = data["image"].to_s
+  if data["published"] != false && !image.empty? && !image.match?(%r{\A(?:https?:)?//}i)
+    unless File.file?(File.join(root, image.delete_prefix("/")))
+      raise "Published member #{File.basename(path)} references a missing portrait: #{image}"
+    end
+  end
   %w[education work_experience].each do |kind|
     schema = member_fields.find { |field| field["name"] == kind }.fetch("fields").map { |field| field["name"] }
     Array(data[kind]).each { |entry| raise "CMS is missing history fields" unless (entry.keys - schema).empty? }
@@ -40,7 +46,7 @@ Dir.mktmpdir("duan-home-fixtures") do |temporary|
   [0, 1, 2, 5].each do |count|
     source = File.join(temporary, count.to_s)
     FileUtils.mkdir_p(source)
-    %w[_includes _layouts _styles _scripts _plugins _data images _config.yaml index.md research team publications].each do |name|
+    %w[_includes _layouts _styles _scripts _plugins _data images _config.yaml index.md research team publications blog].each do |name|
       FileUtils.cp_r(File.join(root, name), source)
     end
     posts = File.join(source, "_posts")
@@ -71,7 +77,11 @@ Dir.mktmpdir("duan-home-fixtures") do |temporary|
       ["2020-02-02-example-post-1.md", { "title" => "Example fixture", "published" => true }],
       ["2099-01-01-future-news.md", { "title" => "Future fixture", "published" => true }],
       ["2020-02-03-blank-news.md", { "title" => " ", "published" => true }]
-    ].each { |name, data| write_document.call(File.join(posts, name), data, "Excluded fixture.") }
+    ].each do |name, data|
+      next if count.zero? && data["published"]
+
+      write_document.call(File.join(posts, name), data, "Excluded fixture.")
+    end
     write_document.call(File.join(members, "fixture-member.md"), {
       "name" => "Fixture & 姓名 + O'Neil", "role" => "phd", "image" => "images/fallback.svg",
       "links" => { "email" => "fixture@university.edu", "github" => "fixture-lab", "orcid" => "0000-0001-2345-6789" }
@@ -94,7 +104,7 @@ Dir.mktmpdir("duan-home-fixtures") do |temporary|
     config = Jekyll.configuration({
       "source" => source, "config" => File.join(source, "_config.yaml"),
       "destination" => File.join(output, count.to_s), "quiet" => true,
-      "baseurl" => "/lab-website-template/preview/fixture/#{count}",
+      "baseurl" => "/Duanlab-website/preview/fixture/#{count}",
       "future" => true, "disable_disk_cache" => true
     })
     Jekyll::Site.new(config).process

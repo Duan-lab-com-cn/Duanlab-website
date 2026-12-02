@@ -4,13 +4,13 @@
 
 ## 1. 登录与选择网站
 
-打开 [Pages CMS 的 News 集合](https://app.pagescms.org/github/Nameme2004/lab-website-template/main/collection/news)，使用已获授权的 GitHub 账号登录。也可从 [Pages CMS 首页](https://app.pagescms.org/) 进入，选择 **Nameme2004 / lab-website-template**。若看不到仓库或分支，请联系仓库管理员核对 Pages CMS GitHub App 的访问权限。
+打开 [Pages CMS 的 News 集合](https://app.pagescms.org/github/Duan-lab-com-cn/Duanlab-website/main/collection/news)，使用已获授权的 GitHub 账号登录。也可从 [Pages CMS 首页](https://app.pagescms.org/) 进入，选择 **Duan-lab-com-cn / Duanlab-website**。若看不到仓库或分支，请联系仓库管理员核对 Pages CMS GitHub App 的访问权限。
 
 ## 2. 确认正式分支
 
 在仓库的分支选择器中确认显示 **main**，再开始正式编辑。main 是正式站内容；其他分支通常是审核或预览版本。管理员应在上线时替负责人检查一次分支和编辑权限。
 
-测试时在分支选择器中切换到专用测试分支。测试新闻保持关闭，测试封面上传到媒体库的 test/drafts 子目录。日常正式编辑时切回 main，正式新闻封面上传到常规媒体目录。
+测试时在分支选择器中切换到专用测试分支。测试新闻和待审稿保持关闭发布开关（`published: false`），保存后可在 News 集合重新打开。仅在负责人审核通过后，才在 main 为正式新闻打开发布开关。测试封面使用无敏感信息的合成素材，上载到媒体库的 `test/drafts` 子目录。公开仓库仍可读取测试源文件。
 
 ## 3. 编辑英文与中文
 
@@ -30,6 +30,7 @@
 在 **Team members** 打开成员资料，编辑姓名、职位说明、单位、个人简介及对应中文字段。新增成员时点击 **New / Add**，填写英文姓名和 Position，并保存；具体按钮名称以当前界面为准。
 
 - **Portrait** 可选择或上传已获授权的照片，上传目录由管理员配置；无需手工输入图片路径。
+- 在媒体库移动或重命名图片后，请查找所有引用旧路径的成员、新闻、研究方向、论文和正文链接，在相应字段重新选择图片并保存。请管理员用旧路径检索仓库，发布后确认受影响页面实际加载预期图片。
 - **显示在网站** 关闭时，资料暂不公开。已有示例成员保持关闭，不能把模板成员误当作真实成员重新发布。
 - Position 是固定角色类别，不要用中文替换内部角色代码；中文职位写在“职位说明 — 中文内容”。
 - 硕士研究生请选择 **Master's Student**，系统内部代码为 `masters`，不要修改代码。职位说明留空时，网站自动显示英文 **Master's Student** 或中文 **硕士研究生**；如需自定义职位说明，请分别填写英文和中文字段。现有成员的 Position 不会自动改变。
@@ -61,7 +62,7 @@
 2. 点击 **Save**，等界面完成保存，不要立刻关闭页面。
 3. 重新打开同一条记录，确认中英文、列表、链接、确认状态和已有内容都还在。
 4. 等待网站自动构建并部署，通常需要几分钟。Save 成功不代表网站已经发布完成。
-5. main 发布完成后，打开 [正式网站](https://nameme2004.github.io/lab-website-template/)，选择相应语言，检查页面文字和图片。
+5. main 发布完成后，打开 [正式网站](https://duan-lab-com-cn.github.io/Duanlab-website/)，选择相应语言，检查页面文字和图片。
 
 ## 8. 保存后没有变化
 
@@ -72,7 +73,7 @@
 3. 修改的是英文还是中文，网站是否切到对应语言。
 4. 重新打开 CMS 记录，修改是否仍存在；若不存在，说明未成功保存。
 5. 等几分钟后再刷新；仍不变，可用 Ctrl+F5，或换无痕窗口打开。
-6. 如果仍有问题，把页面名称、保存时间、分支和截图发给管理员，由管理员检查 [GitHub Actions](https://github.com/Nameme2004/lab-website-template/actions)。不必自行处理构建错误。
+6. 如果仍有问题，把页面名称、保存时间、分支和截图发给管理员，由管理员检查 [GitHub Actions](https://github.com/Duan-lab-com-cn/Duanlab-website/actions)。不必自行处理构建错误。
 
 ### 配置显示无效
 

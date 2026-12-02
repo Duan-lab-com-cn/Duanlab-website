@@ -7,8 +7,17 @@ on:
       - "_layouts/**"
       - "_scripts/**"
       - "_styles/**"
-      - "_data/home.yaml"
-      - "_data/i18n.yaml"
+      - "_config.yaml"
+      - ".pages.yml"
+      - "_data/**"
+      - "_members/**"
+      - "_posts/**"
+      - "images/uploads/**"
+      - "blog/**"
+      - "join-us/**"
+      - "research/**"
+      - "team/**"
+      - "publications/**"
       - "_tests/**"
       - ".github/workflows/test-home-interactions.yaml"
 permissions:
@@ -28,9 +37,11 @@ jobs:
         with:
           node-version: "22"
       - name: Build production and preview URLs without deploying
+        env:
+          JEKYLL_ENV: production
         run: |
-          bundle exec jekyll build --baseurl /lab-website-template --destination "$RUNNER_TEMP/duan-production"
-          bundle exec jekyll build --baseurl /lab-website-template/preview/pr-check --destination "$RUNNER_TEMP/duan-preview"
+          bundle exec jekyll build --baseurl /Duanlab-website --destination "$RUNNER_TEMP/duan-production"
+          bundle exec jekyll build --baseurl /Duanlab-website/preview/pr-check --destination "$RUNNER_TEMP/duan-preview"
           bundle exec ruby _tests/build_home_fixtures.rb "$RUNNER_TEMP/duan-fixtures"
       - name: Check draft exclusion and custom domain URLs
         env:
@@ -42,12 +53,18 @@ jobs:
           for site in "$RUNNER_TEMP"/duan-{production,preview,domain}; do
             test ! -e "$site/event/2026/10/18/test.html"
             test ! -e "$site/images/uploads/test/drafts"
-            test -f "$site/images/uploads/test/file.jpg"
+            for page in index.html blog/index.html feed.xml sitemap.xml; do
+              test -f "$site/$page"
+              if grep -Fq 'event/2026/10/18/test.html' "$site/$page"; then
+                echo "Unpublished news URL in $site/$page" >&2
+                exit 1
+              fi
+            done
           done
           grep -q 'href="/research/"' "$RUNNER_TEMP/duan-domain/index.html"
           grep -q 'href="/_styles/' "$RUNNER_TEMP/duan-domain/index.html"
           grep -q 'https://duan.example.invalid/' "$RUNNER_TEMP/duan-domain/sitemap.xml"
-          if grep -q '/lab-website-template/_styles/' "$RUNNER_TEMP/duan-domain/index.html"; then
+          if grep -q '/Duanlab-website/_styles/' "$RUNNER_TEMP/duan-domain/index.html"; then
             exit 1
           fi
       - name: Install isolated browser test tools
@@ -57,7 +74,7 @@ jobs:
       - name: Check interactions and responsive layout
         env:
           NODE_PATH: ${{ runner.temp }}/duan-browser-deps/node_modules
-        run: node _tests/home_interactions.cjs "$RUNNER_TEMP/duan-fixtures" "$RUNNER_TEMP/duan-production" "$RUNNER_TEMP/duan-preview"
+        run: node _tests/home_interactions.cjs "$RUNNER_TEMP/duan-fixtures" "$RUNNER_TEMP/duan-production" "$RUNNER_TEMP/duan-preview" "$RUNNER_TEMP/duan-domain"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
