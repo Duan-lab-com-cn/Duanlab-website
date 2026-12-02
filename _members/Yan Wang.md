@@ -5,7 +5,7 @@ role: masters
 image: /images/uploads/test/file.jpg
 aliases: []
 links:
-  email: ccillia.cc@gmail.com
+  email: 51290946065@stu.ecnu.edu.cn
 name_zh: 王艳
 description_zh: ""
 research_interests: Artificial Intelligence in Pharmaceutical and Biomedical Research
