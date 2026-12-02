@@ -2,7 +2,7 @@
 published: true
 name: Yan Wang
 role: masters
-image: /images/uploads/test/file.jpg
+image: /images/uploads/团队成员/file.jpg
 aliases: []
 links:
   email: 51290946065@stu.ecnu.edu.cn
