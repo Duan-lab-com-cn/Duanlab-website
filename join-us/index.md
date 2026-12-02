@@ -52,17 +52,6 @@ nav:
 
 {% include section.html %}
 
-<h2 id="ai-application-self-assessment--coming-soon">{% include bilingual-text.html en=join_text.ai_title.en zh=join_text.ai_title.zh %}</h2>
-
-{% assign field_en = join_us.ai_coming_soon.en | default: "Information about possible future features will be added here." %}
-{% include bilingual-markdown.html en=field_en zh=join_us.ai_coming_soon.zh %}
-
-<p>{% include bilingual-text.html en=join_text.ai_notice.en zh=join_text.ai_notice.zh %}</p>
-
-<p>{% include bilingual-text.html en=join_text.privacy.en zh=join_text.privacy.zh %}</p>
-
-{% include section.html %}
-
 <h2 id="contact">{% include bilingual-text.html en=join_text.contact.en zh=join_text.contact.zh %}</h2>
 
 {% include contact-details.html %}
