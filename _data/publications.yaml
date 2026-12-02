@@ -1,16 +1,15 @@
 intro:
-  en: "Selected published work involving the lab lead, completed before the
-    establishment of Duan Lab. "
-  zh: 以下为负责人在 Duan Lab 成立前参与的已发表代表作.
+  en: ""
+  zh: ""
 highlighted_heading:
   en: Selected Publications
   zh: 负责人代表性论文
 all_heading:
-  en: Verified references
-  zh: 已核实文献
+  en: ""
+  zh: ""
 empty_highlights:
-  en: References are being prepared.
-  zh: 文献资料正在整理。
+  en: ""
+  zh: ""
 highlighted_ids:
   - doi:10.1016/j.stem.2023.11.011
   - doi:10.1038/s41586-020-2901-9
