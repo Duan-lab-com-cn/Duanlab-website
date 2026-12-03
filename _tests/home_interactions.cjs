@@ -300,6 +300,7 @@ const server = http.createServer((request, response) => {
     const encoded = await page.locator("[data-member-papers]").getAttribute("href");
     assert.equal(new URL(encoded, origin).searchParams.get("search"), '"Fixture & 姓名 + O\'Neil"');
     await page.locator("[data-member-papers]").click();
+    await page.waitForLoadState("load");
     assert.equal(await page.locator(".search-input").inputValue(), '"Fixture & 姓名 + O\'Neil"');
     assert.equal(await page.locator(".citation:visible").count(), 0);
     assert.ok(!(await page.content()).includes("Never expose hidden aliases"));
