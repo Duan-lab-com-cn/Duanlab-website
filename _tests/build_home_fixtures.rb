@@ -13,9 +13,14 @@ cms = YAML.safe_load(File.read(File.join(root, ".pages.yml")))
 research_fields = cms.fetch("content").find { |entry| entry["name"] == "research" }.fetch("fields")
 direction_fields = research_fields.find { |field| field["name"] == "directions" }.fetch("fields").map { |field| field["name"] }
 member_fields = cms.fetch("content").find { |entry| entry["name"] == "team" }.fetch("fields")
-members_data = Dir.glob(File.join(root, "_members", "*.md")).map do |path|
+members_data = Dir.glob(File.join(root, "_members", "*.md")).filter_map do |path|
   raw = File.read(path)
-  frontmatter = raw.match(/\A---\s*\n(.*?)\n---\s*\n/m).captures.first
+  next if raw.strip.empty?
+
+  match = raw.match(/\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\z)/m)
+  raise "Invalid front matter in #{File.basename(path)}" unless match
+
+  frontmatter = match[1]
   data = YAML.safe_load(frontmatter)
   raise "Member YAML round-trip loses data" unless YAML.safe_load(data.to_yaml) == data
   image = data["image"].to_s
