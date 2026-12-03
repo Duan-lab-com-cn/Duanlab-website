@@ -12,8 +12,6 @@ Status and confirmed are independent. Only `confirmed: true` AND `status: open` 
 
 Do not copy template contacts into verified fields. Leave contact confirmed off until every populated email, phone, address and link is verified and authorized for public release. While off, no field values or links are rendered, only the placeholder. Once on, blank fields are skipped and a wholly empty record has a safe fallback. Supported link URLs are https/http or a single-slash internal path; internal structured buttons use relative_url. `/contact/` remains available. Address values are plain text.
 
-The fixed AI Coming Soon notice states that the system is unavailable, decisions are made by people, and assessments would not promise admission or automatically reject applicants. It remains outside editable prose so it cannot accidentally be removed through CMS editing.
-
 ## Testing, recovery and cleanup
 
 After separate authorization to publish this configuration on an isolated test branch, load both CMS entries, save existing text, reopen and compare parsed values. Check all en/zh objects, optional dates, numeric order, booleans and unrelated list items. Add only a clearly labeled non-production placeholder in that branch, not a fabricated real opportunity. Test open/unconfirmed, open/confirmed with approved content, closed, unknown/placeholder, empty list and empty contact cases. Never mark fake contact details confirmed on a public preview.

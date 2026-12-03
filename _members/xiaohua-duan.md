@@ -2,7 +2,7 @@
 published: true
 name: Xiaohua Duan
 role: principal-investigator
-image: /images/uploads/test/ed050e9f17a2c180be200995aa3a1968.jpg
+image: /images/uploads/团队成员/ed050e9f17a2c180be200995aa3a1968.jpg
 description: Researcher; Doctoral Supervisor
 affiliation: School of Pharmacy, East China Normal University
 aliases:

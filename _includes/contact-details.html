@@ -35,10 +35,16 @@
     {% endif %}
   {% endfor %}
   {% if email == "" and phone == "" and address == "" and address_zh == "" and visible_links == 0 %}
-    <p>{% include bilingual-text.html en=site.data.i18n.contact.pending.en zh=site.data.i18n.contact.pending.zh %}</p>
+    {% assign pending = site.data.i18n.contact.pending %}
+    {% if pending.en or pending.zh %}
+      <p>{% include bilingual-text.html en=pending.en zh=pending.zh %}</p>
+    {% endif %}
   {% endif %}
 {% else %}
-  <p><strong>{% include bilingual-text.html en=site.data.i18n.contact.unconfirmed.en zh=site.data.i18n.contact.unconfirmed.zh %}</strong></p>
+  {% assign unconfirmed = site.data.i18n.contact.unconfirmed %}
+  {% if unconfirmed.en or unconfirmed.zh %}
+    <p><strong>{% include bilingual-text.html en=unconfirmed.en zh=unconfirmed.zh %}</strong></p>
+  {% endif %}
   {% assign placeholder = contact.placeholder.en | default: "Contact information is pending confirmation." %}
   {% include bilingual-markdown.html en=placeholder zh=contact.placeholder.zh %}
 {% endif %}

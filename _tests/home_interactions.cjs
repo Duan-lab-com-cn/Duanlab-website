@@ -4,17 +4,17 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
-const [fixtures, production, preview] = process.argv.slice(2).map((p) => path.resolve(p));
-const fixturePrefix = "/lab-website-template/preview/fixture/";
-const previewPrefix = "/lab-website-template/preview/pr-check/";
-const productionPrefix = "/lab-website-template/";
+const [fixtures, production, preview, domain] = process.argv.slice(2).map((p) => path.resolve(p));
+const productionPrefix = "/Duanlab-website/";
+const fixturePrefix = productionPrefix + "preview/fixture/";
+const previewPrefix = productionPrefix + "preview/pr-check/";
 const server = http.createServer((request, response) => {
   const url = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
   let root, relative;
   if (url.startsWith(fixturePrefix)) { root = fixtures; relative = url.slice(fixturePrefix.length); }
   else if (url.startsWith(previewPrefix)) { root = preview; relative = url.slice(previewPrefix.length); }
   else if (url.startsWith(productionPrefix)) { root = production; relative = url.slice(productionPrefix.length); }
-  else { response.writeHead(404).end(); return; }
+  else { root = domain; relative = url.slice(1); }
   let file = path.resolve(root, relative);
   if (!file.startsWith(root + path.sep) && file !== root) { response.writeHead(403).end(); return; }
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
@@ -147,6 +147,35 @@ const server = http.createServer((request, response) => {
       checks += 9;
     }
 
+    assert.equal((await page.goto(url(0, "blog/?search=fixture"))).status(), 200);
+    for (const [code, message] of [
+      ["en", "Lab news will be published here after review."],
+      ["zh", "实验室动态经审核后将在此发布。"],
+    ]) {
+      await language(page, code);
+      assert.equal((await page.locator("main").innerText()).trim(), message);
+      assert.equal(await page.locator("main .search-box, main .post-excerpt, main a, [data-news-carousel]").count(), 0);
+      checks += 2;
+    }
+
+    await page.goto(url(2, "blog/"));
+    await language(page, "en");
+    const search = page.locator(".search-input");
+    const listedNews = page.locator(".post-excerpt");
+    assert.equal(await listedNews.filter({ hasText: "Hidden fixture" }).count(), 0);
+    const itemCount = await listedNews.count();
+    await search.fill('"Fixture News 2"');
+    await page.clock.fastForward(1000);
+    assert.equal(await page.locator(".post-excerpt:visible").count(), 1);
+    await search.fill("no matching fixture title");
+    await page.clock.fastForward(1000);
+    assert.equal(await page.locator(".post-excerpt:visible").count(), 0);
+    await page.locator(".search-box button").click();
+    assert.equal(await page.locator(".post-excerpt:visible").count(), itemCount);
+    await listedNews.filter({ hasText: "Fixture News 2" }).locator(".post-excerpt-text > a").click();
+    assert.match(new URL(page.url()).pathname, /fixture-news-2\.html$/);
+    checks += 5;
+
     await page.goto(url(2));
     await idle();
     await expectActive(0);
@@ -271,6 +300,7 @@ const server = http.createServer((request, response) => {
     const encoded = await page.locator("[data-member-papers]").getAttribute("href");
     assert.equal(new URL(encoded, origin).searchParams.get("search"), '"Fixture & 姓名 + O\'Neil"');
     await page.locator("[data-member-papers]").click();
+    await page.waitForLoadState("load");
     assert.equal(await page.locator(".search-input").inputValue(), '"Fixture & 姓名 + O\'Neil"');
     assert.equal(await page.locator(".citation:visible").count(), 0);
     assert.ok(!(await page.content()).includes("Never expose hidden aliases"));
@@ -312,8 +342,8 @@ const server = http.createServer((request, response) => {
     checks += 2;
     await noJS.close();
 
-    // Both real site base URLs were built without publishing; verify real data remains renderable.
-    for (const prefix of [productionPrefix, previewPrefix]) {
+    // Verify the production, preview and simulated custom-domain builds.
+    for (const prefix of [productionPrefix, previewPrefix, "/"]) {
       assert.equal((await page.goto(origin + prefix)).status(), 200);
       assert.equal(await page.locator(".home-research-card").count(), 2);
       assert.deepEqual(await page.locator("a.home-research-card__link").evaluateAll((a) => a.map((n) => n.pathname)), detailPaths.map((p) => prefix + p));
@@ -359,6 +389,13 @@ const server = http.createServer((request, response) => {
             if (prefix === previewPrefix && ["research/", "join-us/", "team/", "publications/", "blog/"].includes(route)) await page.screenshot({ path: path.join(screenshots, `${route.slice(0,-1)}-${width}-${code}.png`), fullPage: true });
           }
           if (route === "join-us/") {
+            assert.deepEqual(await page.locator("main > section > h2").evaluateAll((headings) => headings.map((h) => h.id)),
+              ["open-positions", "how-to-apply", "contact"]);
+            assert.equal(await page.locator("main .background").count(), 3);
+            assert.ok(await page.locator("main h2, main p").evaluateAll((nodes) => nodes.every((node) => node.textContent.trim())));
+            assert.ok(await page.locator("main a[href^='mailto:']").count() > 0);
+            assert.equal(await page.locator(`main a[href="${prefix}contact/"]`).count(), 1);
+            assert.doesNotMatch(await page.locator("main").textContent(), /possible future feature|可能的未来功能/i);
             assert.deepEqual(await page.locator("main > section").evaluateAll((s) => s.slice(0,3).map((x) => getComputedStyle(x).backgroundColor)), ["rgb(255, 255, 255)", "rgb(240, 244, 248)", "rgb(255, 255, 255)"]);
             await page.locator(".dark-toggle").check();
             assert.equal(await page.locator("html").getAttribute("data-dark"), "true");
@@ -370,6 +407,40 @@ const server = http.createServer((request, response) => {
         }
         checks += 3;
       }
+      // Compare the rendered URL with the CMS source before decoding, so a fallback cannot pass.
+      for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+        await page.setViewportSize(viewport);
+        await page.goto(origin + prefix + "team/");
+        const memberPages = await page.locator("[data-team-role] .portrait").evaluateAll((portraits) =>
+          portraits.map((portrait) => ({ name: portrait.getAttribute("aria-label"), href: portrait.href })));
+        const members = expectedContent.members.filter(({ data }) => data.published !== false);
+        const expectPortrait = async (image, expectedUrl) => {
+          const actual = await image.evaluate((img) => img.src);
+          assert.equal(decodeURIComponent(actual), decodeURIComponent(expectedUrl));
+          await image.scrollIntoViewIfNeeded();
+          assert.ok(await image.evaluate(async (img) => {
+            await img.decode();
+            return img.naturalWidth > 0;
+          }));
+          assert.equal(decodeURIComponent(await image.evaluate((img) => img.currentSrc)), decodeURIComponent(expectedUrl));
+          checks += 3;
+        };
+        for (const { name, href } of memberPages) {
+          const image = members.find(({ data }) => data.name === name)?.data.image;
+          if (!image || /^(?:https?:)?\/\//i.test(image)) continue;
+          const expectedUrl = origin + prefix + image.replace(/^\//, "");
+          await expectPortrait(page.locator(".portrait").and(page.getByRole("link", { name, exact: true })).locator(".portrait-image"), expectedUrl);
+          assert.equal((await page.request.get(expectedUrl)).status(), 200);
+        }
+        for (const { name, href } of memberPages) {
+          const image = members.find(({ data }) => data.name === name)?.data.image;
+          if (!image || /^(?:https?:)?\/\//i.test(image)) continue;
+          const expectedUrl = origin + prefix + image.replace(/^\//, "");
+          assert.equal((await page.goto(href)).status(), 200);
+          await expectPortrait(page.locator(".portrait-image"), expectedUrl);
+        }
+      }
+
       // Real member profiles: optional histories, verified dates, native links and author search.
       await page.goto(origin + prefix + "team/");
       const piHref = await page.locator('a.portrait[aria-label="Xiaohua Duan"]').getAttribute("href");
@@ -394,7 +465,10 @@ const server = http.createServer((request, response) => {
               assert.ok(!(await page.locator('[data-member-history="education"]').innerText()).includes("Weill Cornell"));
               assert.ok(!/Academic Appointments|Postdoctoral Training/.test(await page.locator("h2").allTextContents()));
             } else {
-              assert.equal(await page.locator("[data-member-history]").count(), 0);
+              const student = expectedContent.members.find(({ data }) => data.name === "Yan Wang").data;
+              for (const kind of ["education", "work_experience"]) {
+                assert.equal(await page.locator(`[data-member-history="${kind}"] li`).count(), (student[kind] ?? []).filter((entry) => entry.institution?.trim() || entry.institution_zh?.trim()).length);
+              }
               assert.ok((await page.locator("main").innerText()).includes(code === "zh" ? "人工智能虚拟细胞" : "AI Virtual Cell"));
             }
             if (prefix === previewPrefix) await page.screenshot({ path: path.join(screenshots, `member-${kind}-${width}-${code}.png`), fullPage: true });
@@ -483,8 +557,8 @@ const server = http.createServer((request, response) => {
       checks += 3;
     }
     await page.goto(origin + previewPrefix);
-    for (const width of [1440, 1280, 768, 375]) {
-      await page.setViewportSize({ width, height: 1000 });
+    for (const [width, height] of [[1440, 900], [1280, 1000], [768, 1000], [390, 844], [375, 1000]]) {
+      await page.setViewportSize({ width, height });
       for (const code of ["en", "zh"]) {
         await language(page, code);
         await homeGeometry();

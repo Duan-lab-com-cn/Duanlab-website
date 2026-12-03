@@ -458,22 +458,6 @@ content:
             options:
               format: markdown
               media: false
-      - name: ai_coming_soon
-        label: AI Coming Soon — possible future features
-        type: object
-        fields:
-          - name: en
-            label: English — 英文内容
-            type: rich-text
-            options:
-              format: markdown
-              media: false
-          - name: zh
-            label: 中文内容（可选）
-            type: rich-text
-            options:
-              format: markdown
-              media: false
       - name: positions
         label: Positions — add entries and sort by number
         type: object
