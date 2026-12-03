@@ -392,6 +392,7 @@ const server = http.createServer((request, response) => {
             assert.deepEqual(await page.locator("main > section > h2").evaluateAll((headings) => headings.map((h) => h.id)),
               ["open-positions", "how-to-apply", "contact"]);
             assert.equal(await page.locator("main .background").count(), 3);
+            assert.ok(await page.locator("main h2, main p").evaluateAll((nodes) => nodes.every((node) => node.textContent.trim())));
             assert.ok(await page.locator("main a[href^='mailto:']").count() > 0);
             assert.equal(await page.locator(`main a[href="${prefix}contact/"]`).count(), 1);
             assert.doesNotMatch(await page.locator("main").textContent(), /possible future feature|可能的未来功能/i);
